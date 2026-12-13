@@ -66,7 +66,11 @@ window.supabase = {
     const kanalen = new Set();
     return {
       auth: {
-        async getSession() { return {data: {session: ik() ? {user: {email: ik()}} : null}}; },
+        async getSession() {
+          // sessionStorage 'nep-onbereikbaar': database onbereikbaar (bijv. gepauzeerd project)
+          if (sessionStorage.getItem('nep-onbereikbaar')) { const e = new Error('Failed to fetch'); e.name = 'AuthRetryableFetchError'; return {data: {session: null}, error: e}; }
+          return {data: {session: ik() ? {user: {email: ik()}} : null}};
+        },
         async signInWithOtp({email, options}) {
           const l = JSON.parse(localStorage.getItem('nep-links') || '[]'); l.push({email, redirect: options.emailRedirectTo}); localStorage.setItem('nep-links', JSON.stringify(l));
           return {error: null};
