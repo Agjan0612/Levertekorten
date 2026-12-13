@@ -74,6 +74,12 @@ const BASIS = () => `http://127.0.0.1:${srv.address().port}/`;
   await viaLink.click('#btnLinkVerder'); await viaLink.waitForSelector('.kaart');
   ok(true, 'en "Naar het inlogscherm" gaat verder (Femke was al ingelogd)');
   await viaLink.close();
+  // database onbereikbaar (gepauzeerd project): geen inlogscherm, maar een duidelijke melding
+  const weg = await ctx.newPage();
+  await weg.addInitScript(() => sessionStorage.setItem('nep-onbereikbaar', '1'));
+  await weg.goto(BASIS()); await weg.waitForSelector('.melding.fout');
+  ok((await weg.textContent('main')).includes('niet bereikbaar') && !(await weg.$('#frmLogin')), 'database onbereikbaar: melding "niet bereikbaar" in plaats van het inlogscherm');
+  await weg.close();
   const vreemd = await tab('vreemde@test.nl'); await vreemd.waitForSelector('.melding.fout');
   ok((await vreemd.textContent('main')).includes('staat (nog) niet op de panellijst'), 'iemand buiten het panel krijgt een duidelijke melding');
 

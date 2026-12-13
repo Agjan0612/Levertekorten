@@ -73,8 +73,13 @@ function supabaseOpslag() {
   return {
     modus: 'supabase',
     async init() {
-      const {data: {session}} = await sb.auth.getSession();
+      const {data: {session}, error: sessieFout} = await sb.auth.getSession();
       if (location.hash.includes('access_token') || location.hash.includes('error')) history.replaceState(null, '', location.pathname + location.search);
+      /* Database onbereikbaar (bijv. gepauzeerd Supabase-project): de bewaarde sessie
+         blijft staan, maar kan nu niet worden gecontroleerd. Toon dan geen inlogscherm. */
+      if (!session && sessieFout && sessieFout.name === 'AuthRetryableFetchError') {
+        throw new Error('De database is op dit moment niet bereikbaar. Je hoeft niet opnieuw in te loggen: probeer het over een paar minuten nog eens. Blijft dit zo, meld het dan aan de coördinator (het gratis Supabase-project is mogelijk gepauzeerd).');
+      }
       if (!session) return {gebruiker: null};
       const email = String(session.user.email || '').toLowerCase();
       const {data, error} = await sb.rpc('mijn_profiel');
